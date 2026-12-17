@@ -35,9 +35,39 @@ def main() -> int:
             page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
             page.goto(f"{base_url}/index.html", wait_until="networkidle", timeout=20000)
             page.wait_for_timeout(300)
-            out_path = DEMO_DIR / "audit_dashboard.png"
-            page.screenshot(path=str(out_path), full_page=True)
-            print(f"[ok] Saved {out_path} ({out_path.stat().st_size} bytes)")
+
+            full_path = DEMO_DIR / "audit_dashboard.png"
+            page.screenshot(path=str(full_path), full_page=True)
+            print(f"[ok] Saved {full_path} ({full_path.stat().st_size} bytes)")
+
+            top_path = DEMO_DIR / "dashboard_top.png"
+            page.screenshot(path=str(top_path), full_page=False)
+            print(f"[ok] Saved {top_path} ({top_path.stat().st_size} bytes)")
+
+            finney_btn = page.locator('button[data-filter="finney"]')
+            if finney_btn.count() > 0:
+                finney_btn.click()
+                page.wait_for_timeout(200)
+                grid = page.locator("#subnet-grid")
+                if grid.count() > 0:
+                    grid.scroll_into_view_if_needed()
+                    page.wait_for_timeout(200)
+                finney_path = DEMO_DIR / "dashboard_finney.png"
+                page.screenshot(path=str(finney_path), full_page=False)
+                print(f"[ok] Saved {finney_path} ({finney_path.stat().st_size} bytes)")
+
+            all_btn = page.locator('button[data-filter="all"]')
+            if all_btn.count() > 0:
+                all_btn.click()
+                page.wait_for_timeout(150)
+            raw_json = page.locator("#raw-json")
+            if raw_json.count() > 0:
+                raw_json.locator("..").scroll_into_view_if_needed()
+                page.wait_for_timeout(200)
+                payload_path = DEMO_DIR / "dashboard_payload.png"
+                page.screenshot(path=str(payload_path), full_page=False)
+                print(f"[ok] Saved {payload_path} ({payload_path.stat().st_size} bytes)")
+
             browser.close()
         httpd.shutdown()
     return 0

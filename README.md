@@ -98,4 +98,5 @@ python -m taopulse_audit snapshot \
 - `src/taopulse_audit/dashboard.py` — Zero-dependency static HTML observatory & Markdown proof generator.
 - `src/taopulse_audit/cli.py` — CLI (`probe`, `snapshot`, `audit`, `build-dashboard`).
 - `tests/` — `16` offline `pytest` unit tests covering SCALE roundtrips, anomaly rules, RPC allowlist, CLI, and HTML escaping.
-- `docs/` — Static GitHub Pages observatory (`index.html`, `live_subnet_snapshot.json`).
+- `docs/` — Static GitHub Pages observatory (`index.html`, `live_subnet_snapshot.json`) and demo assets (`docs/demo/taopulse-audit-demo.mp4`, Playwright PNG screenshots).
+- `scripts/` — `capture_demo_screenshots.py` (Playwright Chrome capture) and `make_demo_video.py` (1080p H.264/AAC narrated walkthrough generator).

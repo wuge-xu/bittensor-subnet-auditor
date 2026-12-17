@@ -8,13 +8,23 @@
 
 ---
 
+## 4 Core HackQuest Submission Links
+
+1. **GitHub Repository**: `https://github.com/wuge-xu/bittensor-subnet-auditor` (`main`)
+2. **Live App / Observatory URL**: `https://wuge-xu.github.io/bittensor-subnet-auditor/` (GitHub Pages from `docs/`, verified HTTP `200`)
+3. **Demo Video (101.6s, 1080p H.264/AAC)**: `https://github.com/wuge-xu/bittensor-subnet-auditor/blob/main/docs/demo/taopulse-audit-demo.mp4` (local file: `workspace/hackathon_mvps/bittensor_global_2026/docs/demo/taopulse-audit-demo.mp4` — upload directly or via YouTube/Loom on HackQuest)
+4. **X (Twitter) Post**: *(Draft below — publish from account & paste URL at submission)*
+
+---
+
 ## HackQuest Submission Fields (Copy-Paste Ready)
 
 - **Project Name**: `taopulse-audit (Bittensor Subnet Auditor)`
 - **Selected Track**: `Track 2: Developer Tools and Infrastructure`
 - **One-Line Tagline**: `Zero-dependency pure-Python Subtensor read-only RPC probe, SCALE metagraph decoder, consensus anomaly detector, and deterministic replay observatory.`
-- **GitHub Repository**: `https://github.com/wuge-xu/bittensor-subnet-auditor` *(update/confirm after push)*
-- **Live App / Observatory URL**: `https://wuge-xu.github.io/bittensor-subnet-auditor/` *(GitHub Pages from `docs/`)*
+- **GitHub Repository**: `https://github.com/wuge-xu/bittensor-subnet-auditor`
+- **Live App / Observatory URL**: `https://wuge-xu.github.io/bittensor-subnet-auditor/`
+- **Demo Video**: `https://github.com/wuge-xu/bittensor-subnet-auditor/blob/main/docs/demo/taopulse-audit-demo.mp4`
 - **Testnet NetUID**: `N/A — Track 2 Developer Tools (only required for Track 1)`
 
 ---
@@ -39,12 +49,32 @@
 
 ---
 
+## X (Twitter) English Post Draft
+
+```text
+Just shipped taopulse-audit for the 2026 @bittensor_ Global Hackathon (Track 2 Developer Tools)!
+
+A zero-dependency pure-Python Subtensor read-only RPC probe, Substrate SCALE metagraph decoder & consensus anomaly auditor ($0 TAO cost):
+- Live Testnet & Finney probe across 3/3 public RPC endpoints
+- Detects validator weight copying (cosine >= 0.995), stake monopolies & stale permits
+- Canonical SHA-256 deterministic offline replay (`audit --strict`) + 16/16 tests
+
+Live Observatory: https://wuge-xu.github.io/bittensor-subnet-auditor/
+Repo: https://github.com/wuge-xu/bittensor-subnet-auditor
+
+#Bittensor #TAO #Subtensor #DevTools #OpenSource
+```
+
+---
+
 ## Pre-Submit Verification & Demo Checklist
 
 - [x] **HackQuest Rules & Deadlines Verified**: `HACKATHON_RULES.md`
+- [x] **Public GitHub Repo (`main`)**: `https://github.com/wuge-xu/bittensor-subnet-auditor`
+- [x] **GitHub Pages Live (`HTTP 200`)**: `https://wuge-xu.github.io/bittensor-subnet-auditor/`
 - [x] **Live Public Subtensor Capture (`$0` cost)**: `docs/live_subnet_snapshot.json` + `LIVE_TESTNET_PROOF.md` (`3/3` endpoints, `4` subnets, `canonical_digest = a4a8ee2bf4212d2f1dcdf826d7a79606e86caee83dee29a4ced8c415ecdb512b`)
-- [x] **Static HTML Audit Dashboard & Screenshot**: `docs/index.html` + `docs/demo/audit_dashboard.png`
+- [x] **Playwright Chrome Observatory Screenshots**: `docs/demo/audit_dashboard.png`, `docs/demo/dashboard_top.png`, `docs/demo/dashboard_finney.png`, `docs/demo/dashboard_payload.png`
+- [x] **Demo Video (`101.6s`, 1080p H.264/AAC walkthrough)**: `docs/demo/taopulse-audit-demo.mp4` (covers `pytest`, live `taopulse-audit probe`, `audit --strict` SHA-256 replay, `leak_guard.py`, and Playwright `docs/index.html` observatory)
 - [x] **Offline Unit Tests**: `16/16` passing (`pytest tests -v`)
 - [x] **Security Leak Scan**: `python scripts/leak_guard.py` (`0` leaks)
-- [ ] **Demo Video (1–2 min walkthrough)**: Record CLI `probe` -> `audit --strict` -> `docs/index.html` walkthrough (or dispatch Playwright/FFmpeg capture) before final HackQuest upload.
-- [ ] **Submit on HackQuest**: Open `https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon`, register under **Track 2: Developer Tools & Infrastructure**, paste repo + GitHub Pages URL + demo video before `2027-01-19 23:59 (UTC+8)`.
+- [ ] **Submit on HackQuest**: Open `https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon`, register under **Track 2: Developer Tools & Infrastructure**, post X draft & paste repo + GitHub Pages URL + demo video before `2027-01-19 23:59 (UTC+8)`.
