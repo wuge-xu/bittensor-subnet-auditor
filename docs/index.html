@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaoPulse Audit — Read-Only Bittensor Subtensor Observatory</title>
+  <style>
+    :root {
+      --bg: #070b12; --card: #0f1724; --border: #1f2b3d; --text: #e5edf7;
+      --muted: #8fa3bf; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .seal { background: #0c192b; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; }
+    .seal code { color: var(--accent); word-break: break-all; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
+    .badge.ok { background: rgba(34,197,94,.16); color: var(--ok); }
+    .badge.warn, .badge.medium { background: rgba(245,158,11,.16); color: var(--warn); }
+    .badge.err, .badge.high { background: rgba(239,68,68,.18); color: var(--err); }
+    .pill { display: inline-block; font-size: 0.75rem; color: var(--accent); background: rgba(56,189,248,.12); padding: 2px 9px; border-radius: 6px; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .card-head h3 { margin: 6px 0 2px; }
+    .score { text-align: center; min-width: 68px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); }
+    .score.ok { border-color: rgba(34,197,94,.5); color: var(--ok); }
+    .score.warn { border-color: rgba(245,158,11,.5); color: var(--warn); }
+    .score.err { border-color: rgba(239,68,68,.5); color: var(--err); }
+    .score-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .score-lbl { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; padding: 12px; background: #0a101b; border-radius: 8px; border: 1px solid var(--border); }
+    .kpis span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .kpis strong { font-size: 0.95rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .anomalies { margin: 8px 0 14px; padding-left: 18px; font-size: 0.88rem; }
+    .anomalies li { margin-bottom: 6px; }
+    .muted { color: var(--muted); }
+    .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+    button { background: #132136; color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.active { border-color: var(--accent); color: var(--accent); }
+    pre { background: #05080f; border: 1px solid var(--border); padding: 14px; border-radius: 10px; overflow: auto; max-height: 320px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TaoPulse Audit — Bittensor Subtensor Read-Only Observatory</h1>
+        <p class="subtitle">Zero-TAO ($0.00) pure-Python SCALE metagraph decoder, consensus anomaly detector &amp; deterministic replay proof</p>
+      </div>
+      <div class="seal">
+        <div>Replay Audit: <span class="badge ok">VERIFIED</span> · Captured <strong>2026-12-17T11:09:21Z</strong></div>
+        <div>SHA-256: <code>a4a8ee2bf4212d2f1dcdf826d7a79606e86caee83dee29a4ced8c415ecdb512b</code></div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Public Subtensor JSON-RPC Probe</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Endpoint</th><th>Network</th><th>URL</th><th>Status</th><th>Block</th><th>Peers</th><th>Latency</th><th>Node Version</th></tr></thead>
+          <tbody><tr><td>opentensor-testnet</td><td>testnet</td><td><code>https://test.finney.opentensor.ai:443</code></td><td><span class="badge ok">ONLINE</span></td><td>8680125</td><td>22</td><td>7408.72 ms</td><td><code>4.0.0-dev-5e9fae3aadd</code></td></tr><tr><td>opentensor-finney</td><td>finney</td><td><code>https://entrypoint-finney.opentensor.ai:443</code></td><td><span class="badge ok">ONLINE</span></td><td>9741774</td><td>129</td><td>7294.57 ms</td><td><code>4.0.0-dev-5e9fae3aadd</code></td></tr><tr><td>onfinality-finney</td><td>finney</td><td><code>https://bittensor-finney.api.onfinality.io/public</code></td><td><span class="badge ok">ONLINE</span></td><td>9741774</td><td>50</td><td>5089.58 ms</td><td><code>4.0.0-dev-unknown</code></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="controls">
+      <strong>Filter Network:</strong>
+      <button class="active" data-filter="all">All (4)</button>
+      <button data-filter="testnet">Testnet</button>
+      <button data-filter="finney">Finney Mainnet</button>
+      <a href="./live_subnet_snapshot.json" style="margin-left:auto;color:var(--accent);font-size:0.88rem;">Download Full Replay Snapshot JSON</a>
+    </div>
+
+    <section class="grid" id="subnet-grid">
+      
+            <article class="card subnet-card" data-network="testnet">
+              <div class="card-head">
+                <div>
+                  <span class="pill">TESTNET · SN1</span>
+                  <h3>apex (α)</h3>
+                  <p class="muted">Block #8680125 · Tempo 99 · Moving Price 0.001416961197</p>
+                </div>
+                <div class="score ok">
+                  <div class="score-num">90</div>
+                  <div class="score-lbl">Health</div>
+                </div>
+              </div>
+              <div class="kpis">
+                <div><span>Neurons</span><strong>0/256</strong></div>
+                <div><span>Val Permits</span><strong>129 (5 weights)</strong></div>
+                <div><span>TAO Reserve</span><strong>112.287680529 τ</strong></div>
+                <div><span>Incentive Gini</span><strong>0.0</strong></div>
+                <div><span>Top-1 Stake</span><strong>42.35%</strong></div>
+                <div><span>Commit-Reveal</span><strong>ON</strong></div>
+              </div>
+              <h4>Consensus &amp; Telemetry Findings</h4>
+              <ul class="anomalies"><li><span class='badge medium'>MEDIUM</span> <strong>HIGH_STALE_VALIDATOR_RATIO</strong>: 129/129 validator-permit neurons exceed activity_cutoff=4950 blocks.</li></ul>
+              <h4>Top Miners by Incentive</h4>
+              <table class="mini-table">
+                <thead><tr><th>UID</th><th>Hotkey</th><th>Incentive</th><th>Trust</th><th>State</th></tr></thead>
+                <tbody><tr><td>#0</td><td><code>5DSL6RqG33yhd8...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#1</td><td><code>5Dkxyu9qWF4QKS...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#2</td><td><code>5Cto1QjX45sGuL...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#3</td><td><code>5D7Bh3wW7bXs1D...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#4</td><td><code>5EZ9hDjdS9mwAL...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr></tbody>
+              </table>
+            </article>
+            
+            <article class="card subnet-card" data-network="testnet">
+              <div class="card-head">
+                <div>
+                  <span class="pill">TESTNET · SN3</span>
+                  <h3>templar (γ)</h3>
+                  <p class="muted">Block #8680125 · Tempo 99 · Moving Price 0.088599278126</p>
+                </div>
+                <div class="score warn">
+                  <div class="score-num">80</div>
+                  <div class="score-lbl">Health</div>
+                </div>
+              </div>
+              <div class="kpis">
+                <div><span>Neurons</span><strong>0/256</strong></div>
+                <div><span>Val Permits</span><strong>59 (14 weights)</strong></div>
+                <div><span>TAO Reserve</span><strong>216192.833663323 τ</strong></div>
+                <div><span>Incentive Gini</span><strong>0.0</strong></div>
+                <div><span>Top-1 Stake</span><strong>61.83%</strong></div>
+                <div><span>Commit-Reveal</span><strong>ON</strong></div>
+              </div>
+              <h4>Consensus &amp; Telemetry Findings</h4>
+              <ul class="anomalies"><li><span class='badge medium'>MEDIUM</span> <strong>HIGH_STALE_VALIDATOR_RATIO</strong>: 59/59 validator-permit neurons exceed activity_cutoff=4950 blocks.</li><li><span class='badge medium'>MEDIUM</span> <strong>STAKE_CENTRALIZATION_RISK</strong>: Top-1 UID holds 61.83% of total subnet stake.</li></ul>
+              <h4>Top Miners by Incentive</h4>
+              <table class="mini-table">
+                <thead><tr><th>UID</th><th>Hotkey</th><th>Incentive</th><th>Trust</th><th>State</th></tr></thead>
+                <tbody><tr><td>#6</td><td><code>5FupG35rCCMghV...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#7</td><td><code>5EHammhTy9rV9F...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#31</td><td><code>5Ckdcm5X2EMe8q...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#55</td><td><code>5CJC6qKaPdPtHE...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr><tr><td>#188</td><td><code>5HBCug2QsScJL2...</code></td><td>0.0</td><td>0.0</td><td>idle</td></tr></tbody>
+              </table>
+            </article>
+            
+            <article class="card subnet-card" data-network="finney">
+              <div class="card-head">
+                <div>
+                  <span class="pill">FINNEY · SN1</span>
+                  <h3>Apex (α)</h3>
+                  <p class="muted">Block #9741774 · Tempo 99 · Moving Price 0.004882890033</p>
+                </div>
+                <div class="score warn">
+                  <div class="score-num">70</div>
+                  <div class="score-lbl">Health</div>
+                </div>
+              </div>
+              <div class="kpis">
+                <div><span>Neurons</span><strong>10/256</strong></div>
+                <div><span>Val Permits</span><strong>11 (10 weights)</strong></div>
+                <div><span>TAO Reserve</span><strong>19845.569944128 τ</strong></div>
+                <div><span>Incentive Gini</span><strong>0.341289</strong></div>
+                <div><span>Top-1 Stake</span><strong>73.62%</strong></div>
+                <div><span>Commit-Reveal</span><strong>ON</strong></div>
+              </div>
+              <h4>Consensus &amp; Telemetry Findings</h4>
+              <ul class="anomalies"><li><span class='badge medium'>MEDIUM</span> <strong>VALIDATOR_WEIGHT_COPYING_RISK</strong>: Detected 36 validator pair(s) with weight cosine similarity &gt;= 0.995 (commit_reveal=True).</li><li><span class='badge medium'>MEDIUM</span> <strong>INCENTIVE_MONOPOLY_CONCENTRATION</strong>: Top-1 neuron captures 53.65% of subnet incentive.</li><li><span class='badge medium'>MEDIUM</span> <strong>STAKE_CENTRALIZATION_RISK</strong>: Top-1 UID holds 73.62% of total subnet stake.</li></ul>
+              <h4>Top Miners by Incentive</h4>
+              <table class="mini-table">
+                <thead><tr><th>UID</th><th>Hotkey</th><th>Incentive</th><th>Trust</th><th>State</th></tr></thead>
+                <tbody><tr><td>#248</td><td><code>5HCFWvRqzSHWRP...</code></td><td>0.536446</td><td>0.0</td><td>idle</td></tr><tr><td>#206</td><td><code>5H3ZmTZQkNHqWs...</code></td><td>0.194461</td><td>0.0</td><td>idle</td></tr><tr><td>#194</td><td><code>5EWrFnhGKv9Nd2...</code></td><td>0.184253</td><td>0.0</td><td>idle</td></tr><tr><td>#100</td><td><code>5GGz1b1nGo7ZjA...</code></td><td>0.08481</td><td>0.0</td><td>idle</td></tr><tr><td>#252</td><td><code>5HbNZ77cXQXbUj...</code></td><td>0.0</td><td>0.0</td><td>active</td></tr></tbody>
+              </table>
+            </article>
+            
+            <article class="card subnet-card" data-network="finney">
+              <div class="card-head">
+                <div>
+                  <span class="pill">FINNEY · SN19</span>
+                  <h3>blockmachine (t)</h3>
+                  <p class="muted">Block #9741774 · Tempo 7200 · Moving Price 0.007194559323</p>
+                </div>
+                <div class="score warn">
+                  <div class="score-num">75</div>
+                  <div class="score-lbl">Health</div>
+                </div>
+              </div>
+              <div class="kpis">
+                <div><span>Neurons</span><strong>9/256</strong></div>
+                <div><span>Val Permits</span><strong>12 (9 weights)</strong></div>
+                <div><span>TAO Reserve</span><strong>27933.939126834 τ</strong></div>
+                <div><span>Incentive Gini</span><strong>0.649638</strong></div>
+                <div><span>Top-1 Stake</span><strong>50.49%</strong></div>
+                <div><span>Commit-Reveal</span><strong>OFF</strong></div>
+              </div>
+              <h4>Consensus &amp; Telemetry Findings</h4>
+              <ul class="anomalies"><li><span class='badge high'>HIGH</span> <strong>VALIDATOR_WEIGHT_COPYING_RISK</strong>: Detected 28 validator pair(s) with weight cosine similarity &gt;= 0.995 (commit_reveal=False).</li></ul>
+              <h4>Top Miners by Incentive</h4>
+              <table class="mini-table">
+                <thead><tr><th>UID</th><th>Hotkey</th><th>Incentive</th><th>Trust</th><th>State</th></tr></thead>
+                <tbody><tr><td>#129</td><td><code>5FmytUoTftceY8...</code></td><td>0.206241</td><td>0.0</td><td>idle</td></tr><tr><td>#74</td><td><code>5GUB9fmr4g6bhb...</code></td><td>0.131151</td><td>0.0</td><td>idle</td></tr><tr><td>#93</td><td><code>5FW1HyfF5QD7Pj...</code></td><td>0.124254</td><td>0.0</td><td>idle</td></tr><tr><td>#178</td><td><code>5GWVaf6iApe4yV...</code></td><td>0.087098</td><td>0.0</td><td>idle</td></tr><tr><td>#174</td><td><code>5HmVX2KULSiBPt...</code></td><td>0.073167</td><td>0.0</td><td>idle</td></tr></tbody>
+              </table>
+            </article>
+            
+    </section>
+
+    <section class="card">
+      <h2>Deterministic Audit Summary Payload</h2>
+      <pre id="raw-json">{
+  &quot;schema_version&quot;: &quot;taopulse-audit/v1&quot;,
+  &quot;captured_at_utc&quot;: &quot;2026-12-17T11:09:21Z&quot;,
+  &quot;canonical_digest&quot;: &quot;a4a8ee2bf4212d2f1dcdf826d7a79606e86caee83dee29a4ced8c415ecdb512b&quot;,
+  &quot;verification&quot;: {
+    &quot;valid&quot;: true,
+    &quot;schema_version&quot;: &quot;taopulse-audit/v1&quot;,
+    &quot;canonical_digest&quot;: &quot;a4a8ee2bf4212d2f1dcdf826d7a79606e86caee83dee29a4ced8c415ecdb512b&quot;,
+    &quot;computed_digest&quot;: &quot;a4a8ee2bf4212d2f1dcdf826d7a79606e86caee83dee29a4ced8c415ecdb512b&quot;,
+    &quot;endpoints_reachable&quot;: 3,
+    &quot;endpoints_total&quot;: 3,
+    &quot;subnets_audited&quot;: 4,
+    &quot;errors&quot;: []
+  },
+  &quot;endpoints&quot;: [
+    {
+      &quot;network&quot;: &quot;testnet&quot;,
+      &quot;url&quot;: &quot;https://test.finney.opentensor.ai:443&quot;,
+      &quot;reachable&quot;: true,
+      &quot;latency_ms&quot;: 7408.72,
+      &quot;chain&quot;: &quot;Bittensor&quot;,
+      &quot;node_name&quot;: &quot;Subtensor Node&quot;,
+      &quot;node_version&quot;: &quot;4.0.0-dev-5e9fae3aadd&quot;,
+      &quot;is_syncing&quot;: false,
+      &quot;peers&quot;: 22,
+      &quot;ss58_format&quot;: 42,
+      &quot;token_symbol&quot;: &quot;testTAO&quot;,
+      &quot;token_decimals&quot;: 9,
+      &quot;block_number&quot;: 8680125,
+      &quot;block_hash&quot;: &quot;0x152bc666e6fcf88f83a05cf19338083420358e184a2f2ca2eeb936b8b058879f&quot;,
+      &quot;parent_hash&quot;: &quot;0x14990aa628306852d0d87984e929909d1b19f0a28839c8d39c333070beeccb88&quot;,
+      &quot;subnet_lock_cost_rao&quot;: 1000000000,
+      &quot;endpoint_name&quot;: &quot;opentensor-testnet&quot;
+    },
+    {
+      &quot;network&quot;: &quot;finney&quot;,
+      &quot;url&quot;: &quot;https://entrypoint-finney.opentensor.ai:443&quot;,
+      &quot;reachable&quot;: true,
+      &quot;latency_ms&quot;: 7294.57,
+      &quot;chain&quot;: &quot;Bittensor&quot;,
+      &quot;node_name&quot;: &quot;Subtensor Node&quot;,
+      &quot;node_version&quot;: &quot;4.0.0-dev-5e9fae3aadd&quot;,
+      &quot;is_syncing&quot;: false,
+      &quot;peers&quot;: 129,
+      &quot;ss58_format&quot;: 42,
+      &quot;token_symbol&quot;: &quot;TAO&quot;,
+      &quot;token_decimals&quot;: 9,
+      &quot;block_number&quot;: 9741774,
+      &quot;block_hash&quot;: &quot;0xd7094718c0c1df4125f05412661e75f499930366becb9e6c85632a13e134b9a1&quot;,
+      &quot;parent_hash&quot;: &quot;0xfa5cc2ff2d75d4d799a7a9baae7898bf2343bad9714b1084697fc591d62784b1&quot;,
+      &quot;subnet_lock_cost_rao&quot;: 205333775765,
+      &quot;endpoint_name&quot;: &quot;opentensor-finney&quot;
+    },
+    {
+      &quot;network&quot;: &quot;finney&quot;,
+      &quot;url&quot;: &quot;https://bittensor-finney.api.onfinality.io/public&quot;,
+      &quot;reachable&quot;: true,
+      &quot;latency_ms&quot;: 5089.58,
+      &quot;chain&quot;: &quot;Bittensor&quot;,
+      &quot;node_name&quot;: &quot;Subtensor Node&quot;,
+      &quot;node_version&quot;: &quot;4.0.0-dev-unknown&quot;,
+      &quot;is_syncing&quot;: false,
+      &quot;peers&quot;: 50,
+      &quot;ss58_format&quot;: 42,
+      &quot;token_symbol&quot;: &quot;TAO&quot;,
+      &quot;token_decimals&quot;: 9,
+      &quot;block_number&quot;: 9741774,
+      &quot;block_hash&quot;: &quot;0xd7094718c0c1df4125f05412661e75f499930366becb9e6c85632a13e134b9a1&quot;,
+      &quot;parent_hash&quot;: &quot;0xfa5cc2ff2d75d4d799a7a9baae7898bf2343bad9714b1084697fc591d62784b1&quot;,
+      &quot;subnet_lock_cost_rao&quot;: 205333775765,
+      &quot;endpoint_name&quot;: &quot;onfinality-finney&quot;
+    }
+  ],
+  &quot;subnets&quot;: [
+    {
+      &quot;network&quot;: &quot;testnet&quot;,
+      &quot;netuid&quot;: 1,
+      &quot;block_number&quot;: 8680125,
+      &quot;audit&quot;: {
+        &quot;netuid&quot;: 1,
+        &quot;subnet_name&quot;: &quot;apex&quot;,
+        &quot;token_symbol&quot;: &quot;α&quot;,
+        &quot;block&quot;: 8680125,
+        &quot;health_score&quot;: 90,
+        &quot;metrics&quot;: {
+          &quot;total_neurons&quot;: 256,
+          &quot;active_neurons&quot;: 0,
+          &quot;validator_permits&quot;: 129,
+          &quot;validators_with_revealed_weights&quot;: 5,
+          &quot;stale_validators&quot;: 129,
+          &quot;stale_validator_ratio&quot;: 1.0,
+          &quot;tempo&quot;: 99,
+          &quot;blocks_since_last_step&quot;: 20,
+          &quot;commit_reveal_weights_enabled&quot;: true,
+          &quot;liquid_alpha_enabled&quot;: false,
+          &quot;tao_in&quot;: 112.287680529,
+          &quot;alpha_in&quot;: 423315.318875561,
+          &quot;alpha_out&quot;: 75936376.18487822,
+          &quot;moving_price&quot;: 0.001416961197,
+          &quot;total_stake_tao&quot;: 2639011.115911,
+          &quot;incentive_gini&quot;: 0.0,
+          &quot;stake_gini&quot;: 0.961167,
+          &quot;top1_incentive_share&quot;: 0.0,
+          &quot;top3_incentive_share&quot;: 0.0,
+          &quot;top1_stake_share&quot;: 0.423525,
+          &quot;top3_stake_share&quot;: 0.770877,
+          &quot;weight_mirror_pairs_count&quot;: 0
+        },
+        &quot;weight_mirror_pairs&quot;: [],
+        &quot;anomalies&quot;: [
+          {
+            &quot;code&quot;: &quot;HIGH_STALE_VALIDATOR_RATIO&quot;,
+            &quot;severity&quot;: &quot;medium&quot;,
+            &quot;message&quot;: &quot;129/129 validator-permit neurons exceed activity_cutoff=4950 blocks.&quot;
+          }
+        ],
+        &quot;top_miners&quot;: [
+          {
+            &quot;uid&quot;: 0,
+            &quot;hotkey&quot;: &quot;5DSL6RqG33yhd8ECwdNwHPb3gvdsqf5SEqYvw9ncc8KvmiFG&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 0.0,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 1,
+            &quot;hotkey&quot;: &quot;5Dkxyu9qWF4QKS9EnoUBaJTGPU3RXeeBjpEWo5r1QpTKg8dQ&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 0.0,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 2,
+            &quot;hotkey&quot;: &quot;5Cto1QjX45sGuL5iokpp1P1fWH2AisJcjPEeGcURjpR4s9tM&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 0.0,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 3,
+            &quot;hotkey&quot;: &quot;5D7Bh3wW7bXs1DLXWhLMzYuyJZxU6iKScruNFr8K4RfCtodq&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 0.0,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 4,
+            &quot;hotkey&quot;: &quot;5EZ9hDjdS9mwALTiAoioNRnv5BMkeQT6DSfmHQZ2364y4ESb&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 0.0,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          }
+        ],
+        &quot;top_validators&quot;: [
+          {
+            &quot;uid&quot;: 77,
+            &quot;hotkey&quot;: &quot;5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY&quot;,
+            &quot;stake_tao&quot;: 1117687.13625577,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 2304724,
+            &quot;weights_count&quot;: 0
+          },
+          {
+            &quot;uid&quot;: 150,
+            &quot;hotkey&quot;: &quot;5ExkEK257NQ92LpvfE62pxcEtMXqi4FLkNL6UTYrCkTHak9J&quot;,
+            &quot;stake_tao&quot;: 496236.978006183,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 6657163,
+            &quot;weights_count&quot;: 0
+          },
+          {
+            &quot;uid&quot;: 100,
+            &quot;hotkey&quot;: &quot;5E7NahRhasrbzdiy9ET9Uau8jBPWisvYzZNbrEmf2kCsnYqN&quot;,
+            &quot;stake_tao&quot;: 420427.929314871,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 7671281,
+            &quot;weights_count&quot;: 1
+          },
+          {
+            &quot;uid&quot;: 0,
+            &quot;hotkey&quot;: &quot;5DSL6RqG33yhd8ECwdNwHPb3gvdsqf5SEqYvw9ncc8KvmiFG&quot;,
+            &quot;stake_tao&quot;: 130017.54741797,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 6461,
+            &quot;weights_count&quot;: 0
+          },
+          {
+            &quot;uid&quot;: 103,
+            &quot;hotkey&quot;: &quot;5GeZk5v8JPwNE8CVXrSLkkPnEE1UpBvfuqApBALS7SLPmh1i&quot;,
+            &quot;stake_tao&quot;: 54409.597354146,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 7057502,
+            &quot;weights_count&quot;: 233
+          }
+        ]
+      }
+    },
+    {
+      &quot;network&quot;: &quot;testnet&quot;,
+      &quot;netuid&quot;: 3,
+      &quot;block_number&quot;: 8680125,
+      &quot;audit&quot;: {
+        &quot;netuid&quot;: 3,
+        &quot;subnet_name&quot;: &quot;templar&quot;,
+        &quot;token_symbol&quot;: &quot;γ&quot;,
+        &quot;block&quot;: 8680125,
+        &quot;health_score&quot;: 80,
+        &quot;metrics&quot;: {
+          &quot;total_neurons&quot;: 256,
+          &quot;active_neurons&quot;: 0,
+          &quot;validator_permits&quot;: 59,
+          &quot;validators_with_revealed_weights&quot;: 14,
+          &quot;stale_validators&quot;: 59,
+          &quot;stale_validator_ratio&quot;: 1.0,
+          &quot;tempo&quot;: 99,
+          &quot;blocks_since_last_step&quot;: 23,
+          &quot;commit_reveal_weights_enabled&quot;: true,
+          &quot;liquid_alpha_enabled&quot;: false,
+          &quot;tao_in&quot;: 216192.833663323,
+          &quot;alpha_in&quot;: 2446748.882250797,
+          &quot;alpha_out&quot;: 4271737.18440793,
+          &quot;moving_price&quot;: 0.088599278126,
+          &quot;total_stake_tao&quot;: 4267396.970663,
+          &quot;incentive_gini&quot;: 0.0,
+          &quot;stake_gini&quot;: 0.967957,
+          &quot;top1_incentive_share&quot;: 0.0,
+          &quot;top3_incentive_share&quot;: 0.0,
+          &quot;top1_stake_share&quot;: 0.618305,
+          &quot;top3_stake_share&quot;: 0.96237,
+          &quot;weight_mirror_pairs_count&quot;: 0
+        },
+        &quot;weight_mirror_pairs&quot;: [],
+        &quot;anomalies&quot;: [
+          {
+            &quot;code&quot;: &quot;HIGH_STALE_VALIDATOR_RATIO&quot;,
+            &quot;severity&quot;: &quot;medium&quot;,
+            &quot;message&quot;: &quot;59/59 validator-permit neurons exceed activity_cutoff=4950 blocks.&quot;
+          },
+          {
+            &quot;code&quot;: &quot;STAKE_CENTRALIZATION_RISK&quot;,
+            &quot;severity&quot;: &quot;medium&quot;,
+            &quot;message&quot;: &quot;Top-1 UID holds 61.83% of total subnet stake.&quot;
+          }
+        ],
+        &quot;top_miners&quot;: [
+          {
+            &quot;uid&quot;: 6,
+            &quot;hotkey&quot;: &quot;5FupG35rCCMghVEAzdYuxxb4SWHU7HtpKeveDmSoyCN8vHyb&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 49.980130512,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 7,
+            &quot;hotkey&quot;: &quot;5EHammhTy9rV9FhDdYeFY98YTMvU8Vz9Zv2FuFQQQyMTptc6&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 20.802148994,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 31,
+            &quot;hotkey&quot;: &quot;5Ckdcm5X2EMe8q3V5EH3A6bhNpUEd8ZM61dwfxECjuJLfMUV&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 7.339416221,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 55,
+            &quot;hotkey&quot;: &quot;5CJC6qKaPdPtHEMmGSoBhquSrDR7TwMuzziZV1tTG691Uews&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 1.71710265,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 188,
+            &quot;hotkey&quot;: &quot;5HBCug2QsScJL2dqw6rGPqrrJbNZmHLwHzdBgRSTwZraD4SU&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 0.981726344,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          }
+        ],
+        &quot;top_validators&quot;: [
+          {
+            &quot;uid&quot;: 6,
+            &quot;hotkey&quot;: &quot;5FupG35rCCMghVEAzdYuxxb4SWHU7HtpKeveDmSoyCN8vHyb&quot;,
+            &quot;stake_tao&quot;: 2638554.312101874,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 465340,
+            &quot;weights_count&quot;: 0
+          },
+          {
+            &quot;uid&quot;: 7,
+            &quot;hotkey&quot;: &quot;5EHammhTy9rV9FhDdYeFY98YTMvU8Vz9Zv2FuFQQQyMTptc6&quot;,
+            &quot;stake_tao&quot;: 1098229.373948386,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 465437,
+            &quot;weights_count&quot;: 0
+          },
+          {
+            &quot;uid&quot;: 31,
+            &quot;hotkey&quot;: &quot;5Ckdcm5X2EMe8q3V5EH3A6bhNpUEd8ZM61dwfxECjuJLfMUV&quot;,
+            &quot;stake_tao&quot;: 370029.765211919,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 6722418,
+            &quot;weights_count&quot;: 2
+          },
+          {
+            &quot;uid&quot;: 55,
+            &quot;hotkey&quot;: &quot;5CJC6qKaPdPtHEMmGSoBhquSrDR7TwMuzziZV1tTG691Uews&quot;,
+            &quot;stake_tao&quot;: 90697.046678625,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 6442852,
+            &quot;weights_count&quot;: 1
+          },
+          {
+            &quot;uid&quot;: 188,
+            &quot;hotkey&quot;: &quot;5HBCug2QsScJL2dqw6rGPqrrJbNZmHLwHzdBgRSTwZraD4SU&quot;,
+            &quot;stake_tao&quot;: 51854.605246618,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 1387650,
+            &quot;weights_count&quot;: 0
+          }
+        ]
+      }
+    },
+    {
+      &quot;network&quot;: &quot;finney&quot;,
+      &quot;netuid&quot;: 1,
+      &quot;block_number&quot;: 9741774,
+      &quot;audit&quot;: {
+        &quot;netuid&quot;: 1,
+        &quot;subnet_name&quot;: &quot;Apex&quot;,
+        &quot;token_symbol&quot;: &quot;α&quot;,
+        &quot;block&quot;: 9741774,
+        &quot;health_score&quot;: 70,
+        &quot;metrics&quot;: {
+          &quot;total_neurons&quot;: 256,
+          &quot;active_neurons&quot;: 10,
+          &quot;validator_permits&quot;: 11,
+          &quot;validators_with_revealed_weights&quot;: 10,
+          &quot;stale_validators&quot;: 2,
+          &quot;stale_validator_ratio&quot;: 0.181818,
+          &quot;tempo&quot;: 99,
+          &quot;blocks_since_last_step&quot;: 50,
+          &quot;commit_reveal_weights_enabled&quot;: true,
+          &quot;liquid_alpha_enabled&quot;: false,
+          &quot;tao_in&quot;: 19845.569944128,
+          &quot;alpha_in&quot;: 4082178.860872258,
+          &quot;alpha_out&quot;: 2511053.19614438,
+          &quot;moving_price&quot;: 0.004882890033,
+          &quot;total_stake_tao&quot;: 567787.330313,
+          &quot;incentive_gini&quot;: 0.341289,
+          &quot;stake_gini&quot;: 0.921061,
+          &quot;top1_incentive_share&quot;: 0.536462,
+          &quot;top3_incentive_share&quot;: 0.915187,
+          &quot;top1_stake_share&quot;: 0.736166,
+          &quot;top3_stake_share&quot;: 0.949129,
+          &quot;weight_mirror_pairs_count&quot;: 36
+        },
+        &quot;weight_mirror_pairs&quot;: [
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 28,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5CsvRJXuR955WojnGMdok1hbhffZyB4N5ocrv82f3p5A2zVp&quot;,
+            &quot;cosine_similarity&quot;: 0.999885,
+            &quot;shared_targets&quot;: 4
+          },
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 30,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5EFPftBRyABQfdZNFRjFZkxBuvHU1kDXSsrBbTV3YYybWSL1&quot;,
+            &quot;cosine_similarity&quot;: 0.999938,
+            &quot;shared_targets&quot;: 7
+          },
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 52,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5D1saVvssckE1XoPwPzdHrqYZtvBJ3vESsrPNxZ4zAxbKGs1&quot;,
+            &quot;cosine_similarity&quot;: 0.999939,
+            &quot;shared_targets&quot;: 7
+          },
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 138,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u&quot;,
+            &quot;cosine_similarity&quot;: 0.9999,
+            &quot;shared_targets&quot;: 4
+          },
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 203,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5HBugr1SH2p82Bz2EmAnWgZbtubqdoM6srQ8M35vPbEucKo1&quot;,
+            &quot;cosine_similarity&quot;: 0.9999,
+            &quot;shared_targets&quot;: 4
+          },
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 226,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5CAQAgXxoU3NPo1YG5VQKz4Ackh7goNx3TvPD9A6LoqA7FmJ&quot;,
+            &quot;cosine_similarity&quot;: 0.9999,
+            &quot;shared_targets&quot;: 4
+          },
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 252,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5HbNZ77cXQXbUjXG3YLVBGk6N4WbtKtGQYAWLXd2aWa8fqGe&quot;,
+            &quot;cosine_similarity&quot;: 0.9999,
+            &quot;shared_targets&quot;: 4
+          },
+          {
+            &quot;uid_a&quot;: 26,
+            &quot;uid_b&quot;: 253,
+            &quot;hotkey_a&quot;: &quot;5Ev5mQXPh6Ch22MmTQMTrZjj7a1atSSE5i8z8USZAW8Pnh9s&quot;,
+            &quot;hotkey_b&quot;: &quot;5CUbyC2Ez7tWYYmnFSSwjqkw26dFNo9cXH8YmcxBSfxi2XSG&quot;,
+            &quot;cosine_similarity&quot;: 0.9999,
+            &quot;shared_targets&quot;: 4
+          },
+          {
+            &quot;uid_a&quot;: 28,
+            &quot;uid_b&quot;: 30,
+            &quot;hotkey_a&quot;: &quot;5CsvRJXuR955WojnGMdok1hbhffZyB4N5ocrv82f3p5A2zVp&quot;,
+            &quot;hotkey_b&quot;: &quot;5EFPftBRyABQfdZNFRjFZkxBuvHU1kDXSsrBbTV3YYybWSL1&quot;,
+            &quot;cosine_similarity&quot;: 0.999935,
+            &quot;shared_targets&quot;: 4
+          },
+          {
+            &quot;uid_a&quot;: 28,
+            &quot;uid_b&quot;: 52,
+            &quot;hotkey_a&quot;: &quot;5CsvRJXuR955WojnGMdok1hbhffZyB4N5ocrv82f3p5A2zVp&quot;,
+            &quot;hotkey_b&quot;: &quot;5D1saVvssckE1XoPwPzdHrqYZtvBJ3vESsrPNxZ4zAxbKGs1&quot;,
+            &quot;cosine_similarity&quot;: 0.999938,
+            &quot;shared_targets&quot;: 4
+          }
+        ],
+        &quot;anomalies&quot;: [
+          {
+            &quot;code&quot;: &quot;VALIDATOR_WEIGHT_COPYING_RISK&quot;,
+            &quot;severity&quot;: &quot;medium&quot;,
+            &quot;message&quot;: &quot;Detected 36 validator pair(s) with weight cosine similarity &gt;= 0.995 (commit_reveal=True).&quot;
+          },
+          {
+            &quot;code&quot;: &quot;INCENTIVE_MONOPOLY_CONCENTRATION&quot;,
+            &quot;severity&quot;: &quot;medium&quot;,
+            &quot;message&quot;: &quot;Top-1 neuron captures 53.65% of subnet incentive.&quot;
+          },
+          {
+            &quot;code&quot;: &quot;STAKE_CENTRALIZATION_RISK&quot;,
+            &quot;severity&quot;: &quot;medium&quot;,
+            &quot;message&quot;: &quot;Top-1 UID holds 73.62% of total subnet stake.&quot;
+          }
+        ],
+        &quot;top_miners&quot;: [
+          {
+            &quot;uid&quot;: 248,
+            &quot;hotkey&quot;: &quot;5HCFWvRqzSHWRPecN7q8J6c7aKQnrCZTMHstPv39xL1wgDHh&quot;,
+            &quot;incentive&quot;: 0.536446,
+            &quot;emission_tao&quot;: 21.774991105,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 206,
+            &quot;hotkey&quot;: &quot;5H3ZmTZQkNHqWsfq8RJpdVMRDSebPp43C4EBYLtQdvyVeegp&quot;,
+            &quot;incentive&quot;: 0.194461,
+            &quot;emission_tao&quot;: 7.893672642,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 194,
+            &quot;hotkey&quot;: &quot;5EWrFnhGKv9Nd2khWADukJ3XgvVYftd4pXH28NNuSYsNPkyf&quot;,
+            &quot;incentive&quot;: 0.184253,
+            &quot;emission_tao&quot;: 7.478959924,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 100,
+            &quot;hotkey&quot;: &quot;5GGz1b1nGo7ZjAKaQvQrjoadoNCefU2JEByoCpArU66sqr18&quot;,
+            &quot;incentive&quot;: 0.08481,
+            &quot;emission_tao&quot;: 3.442602901,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 252,
+            &quot;hotkey&quot;: &quot;5HbNZ77cXQXbUjXG3YLVBGk6N4WbtKtGQYAWLXd2aWa8fqGe&quot;,
+            &quot;incentive&quot;: 0.0,
+            &quot;emission_tao&quot;: 31.145273739,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: true
+          }
+        ],
+        &quot;top_validators&quot;: [
+          {
+            &quot;uid&quot;: 252,
+            &quot;hotkey&quot;: &quot;5HbNZ77cXQXbUjXG3YLVBGk6N4WbtKtGQYAWLXd2aWa8fqGe&quot;,
+            &quot;stake_tao&quot;: 417985.687882592,
+            &quot;dividends&quot;: 0.7673,
+            &quot;validator_trust&quot;: 0.999985,
+            &quot;last_update&quot;: 9741725,
+            &quot;weights_count&quot;: 4
+          },
+          {
+            &quot;uid&quot;: 138,
+            &quot;hotkey&quot;: &quot;5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u&quot;,
+            &quot;stake_tao&quot;: 104189.914736668,
+            &quot;dividends&quot;: 0.000443,
+            &quot;validator_trust&quot;: 0.999985,
+            &quot;last_update&quot;: 9741708,
+            &quot;weights_count&quot;: 4
+          },
+          {
+            &quot;uid&quot;: 248,
+            &quot;hotkey&quot;: &quot;5HCFWvRqzSHWRPecN7q8J6c7aKQnrCZTMHstPv39xL1wgDHh&quot;,
+            &quot;stake_tao&quot;: 16727.67046595,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 2540585,
+            &quot;weights_count&quot;: 1
+          },
+          {
+            &quot;uid&quot;: 226,
+            &quot;hotkey&quot;: &quot;5CAQAgXxoU3NPo1YG5VQKz4Ackh7goNx3TvPD9A6LoqA7FmJ&quot;,
+            &quot;stake_tao&quot;: 10541.74951596,
+            &quot;dividends&quot;: 0.018494,
+            &quot;validator_trust&quot;: 0.999985,
+            &quot;last_update&quot;: 9741756,
+            &quot;weights_count&quot;: 4
+          },
+          {
+            &quot;uid&quot;: 52,
+            &quot;hotkey&quot;: &quot;5D1saVvssckE1XoPwPzdHrqYZtvBJ3vESsrPNxZ4zAxbKGs1&quot;,
+            &quot;stake_tao&quot;: 5479.74401731,
+            &quot;dividends&quot;: 0.012665,
+            &quot;validator_trust&quot;: 0.993973,
+            &quot;last_update&quot;: 9741729,
+            &quot;weights_count&quot;: 7
+          }
+        ]
+      }
+    },
+    {
+      &quot;network&quot;: &quot;finney&quot;,
+      &quot;netuid&quot;: 19,
+      &quot;block_number&quot;: 9741774,
+      &quot;audit&quot;: {
+        &quot;netuid&quot;: 19,
+        &quot;subnet_name&quot;: &quot;blockmachine&quot;,
+        &quot;token_symbol&quot;: &quot;t&quot;,
+        &quot;block&quot;: 9741774,
+        &quot;health_score&quot;: 75,
+        &quot;metrics&quot;: {
+          &quot;total_neurons&quot;: 256,
+          &quot;active_neurons&quot;: 9,
+          &quot;validator_permits&quot;: 12,
+          &quot;validators_with_revealed_weights&quot;: 9,
+          &quot;stale_validators&quot;: 4,
+          &quot;stale_validator_ratio&quot;: 0.333333,
+          &quot;tempo&quot;: 7200,
+          &quot;blocks_since_last_step&quot;: 4046,
+          &quot;commit_reveal_weights_enabled&quot;: false,
+          &quot;liquid_alpha_enabled&quot;: false,
+          &quot;tao_in&quot;: 27933.939126834,
+          &quot;alpha_in&quot;: 3883243.514233093,
+          &quot;alpha_out&quot;: 2848534.347054144,
+          &quot;moving_price&quot;: 0.007194559323,
+          &quot;total_stake_tao&quot;: 718366.690086,
+          &quot;incentive_gini&quot;: 0.649638,
+          &quot;stake_gini&quot;: 0.962959,
+          &quot;top1_incentive_share&quot;: 0.206279,
+          &quot;top3_incentive_share&quot;: 0.46173,
+          &quot;top1_stake_share&quot;: 0.504944,
+          &quot;top3_stake_share&quot;: 0.875131,
+          &quot;weight_mirror_pairs_count&quot;: 28
+        },
+        &quot;weight_mirror_pairs&quot;: [
+          {
+            &quot;uid_a&quot;: 20,
+            &quot;uid_b&quot;: 61,
+            &quot;hotkey_a&quot;: &quot;5ChmduXvvmqoS8P1LeRueUBvuE1mDf8g4S1JXJ1ouBNgLQhf&quot;,
+            &quot;hotkey_b&quot;: &quot;5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u&quot;,
+            &quot;cosine_similarity&quot;: 0.996942,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 20,
+            &quot;uid_b&quot;: 67,
+            &quot;hotkey_a&quot;: &quot;5ChmduXvvmqoS8P1LeRueUBvuE1mDf8g4S1JXJ1ouBNgLQhf&quot;,
+            &quot;hotkey_b&quot;: &quot;5Dz3MTka6fqZoVBn4WAMC5rJsxAe5w13vUbeRzN4TtxKyVPR&quot;,
+            &quot;cosine_similarity&quot;: 0.996942,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 20,
+            &quot;uid_b&quot;: 103,
+            &quot;hotkey_a&quot;: &quot;5ChmduXvvmqoS8P1LeRueUBvuE1mDf8g4S1JXJ1ouBNgLQhf&quot;,
+            &quot;hotkey_b&quot;: &quot;5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs&quot;,
+            &quot;cosine_similarity&quot;: 0.996942,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 20,
+            &quot;uid_b&quot;: 124,
+            &quot;hotkey_a&quot;: &quot;5ChmduXvvmqoS8P1LeRueUBvuE1mDf8g4S1JXJ1ouBNgLQhf&quot;,
+            &quot;hotkey_b&quot;: &quot;5HQLnZYKgqyV6L9QnVpaPkbjxGvPsxSBPAiTQG1D6pmWSL19&quot;,
+            &quot;cosine_similarity&quot;: 0.996942,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 20,
+            &quot;uid_b&quot;: 202,
+            &quot;hotkey_a&quot;: &quot;5ChmduXvvmqoS8P1LeRueUBvuE1mDf8g4S1JXJ1ouBNgLQhf&quot;,
+            &quot;hotkey_b&quot;: &quot;5GC9Tcq3GH7KS6ZTf9mTepoezMWQLa5DR5ofnDXPTKoHcGaP&quot;,
+            &quot;cosine_similarity&quot;: 0.996942,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 20,
+            &quot;uid_b&quot;: 221,
+            &quot;hotkey_a&quot;: &quot;5ChmduXvvmqoS8P1LeRueUBvuE1mDf8g4S1JXJ1ouBNgLQhf&quot;,
+            &quot;hotkey_b&quot;: &quot;5DCQd5vksHiBbShG5h8Y7NX3VebyHRGQGedX1Tmn8oFhDs19&quot;,
+            &quot;cosine_similarity&quot;: 0.996942,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 20,
+            &quot;uid_b&quot;: 241,
+            &quot;hotkey_a&quot;: &quot;5ChmduXvvmqoS8P1LeRueUBvuE1mDf8g4S1JXJ1ouBNgLQhf&quot;,
+            &quot;hotkey_b&quot;: &quot;5HVsPRz6ituYFaY6WkdMNK9pWr6yJW2LYcJU6LqLBBt1PtNf&quot;,
+            &quot;cosine_similarity&quot;: 0.996942,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 61,
+            &quot;uid_b&quot;: 67,
+            &quot;hotkey_a&quot;: &quot;5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u&quot;,
+            &quot;hotkey_b&quot;: &quot;5Dz3MTka6fqZoVBn4WAMC5rJsxAe5w13vUbeRzN4TtxKyVPR&quot;,
+            &quot;cosine_similarity&quot;: 1.0,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 61,
+            &quot;uid_b&quot;: 103,
+            &quot;hotkey_a&quot;: &quot;5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u&quot;,
+            &quot;hotkey_b&quot;: &quot;5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs&quot;,
+            &quot;cosine_similarity&quot;: 1.0,
+            &quot;shared_targets&quot;: 26
+          },
+          {
+            &quot;uid_a&quot;: 61,
+            &quot;uid_b&quot;: 124,
+            &quot;hotkey_a&quot;: &quot;5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u&quot;,
+            &quot;hotkey_b&quot;: &quot;5HQLnZYKgqyV6L9QnVpaPkbjxGvPsxSBPAiTQG1D6pmWSL19&quot;,
+            &quot;cosine_similarity&quot;: 1.0,
+            &quot;shared_targets&quot;: 26
+          }
+        ],
+        &quot;anomalies&quot;: [
+          {
+            &quot;code&quot;: &quot;VALIDATOR_WEIGHT_COPYING_RISK&quot;,
+            &quot;severity&quot;: &quot;high&quot;,
+            &quot;message&quot;: &quot;Detected 28 validator pair(s) with weight cosine similarity &gt;= 0.995 (commit_reveal=False).&quot;
+          }
+        ],
+        &quot;top_miners&quot;: [
+          {
+            &quot;uid&quot;: 129,
+            &quot;hotkey&quot;: &quot;5FmytUoTftceY8cK1Nkz2TjkbCDfmn8BXLFqUoRJxGzv24eA&quot;,
+            &quot;incentive&quot;: 0.206241,
+            &quot;emission_tao&quot;: 608.865779687,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 74,
+            &quot;hotkey&quot;: &quot;5GUB9fmr4g6bhbjixodgysHZ5MfZy1nYAwtaNchBmuJ4J6GG&quot;,
+            &quot;incentive&quot;: 0.131151,
+            &quot;emission_tao&quot;: 387.180474376,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 93,
+            &quot;hotkey&quot;: &quot;5FW1HyfF5QD7PjjnQLSqQH3Qwzmk1aeDNsgMwEDUUqUVARqt&quot;,
+            &quot;incentive&quot;: 0.124254,
+            &quot;emission_tao&quot;: 366.805977163,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 178,
+            &quot;hotkey&quot;: &quot;5GWVaf6iApe4yVR1JHJwvDe1w2iMkDYbB6efiRZEt53FaVvQ&quot;,
+            &quot;incentive&quot;: 0.087098,
+            &quot;emission_tao&quot;: 257.129307725,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          },
+          {
+            &quot;uid&quot;: 174,
+            &quot;hotkey&quot;: &quot;5HmVX2KULSiBPtiCUKCVuB4bzAP97gsJTiNXriWpQdHjVubr&quot;,
+            &quot;incentive&quot;: 0.073167,
+            &quot;emission_tao&quot;: 215.999395115,
+            &quot;trust&quot;: 0.0,
+            &quot;active&quot;: false
+          }
+        ],
+        &quot;top_validators&quot;: [
+          {
+            &quot;uid&quot;: 61,
+            &quot;hotkey&quot;: &quot;5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u&quot;,
+            &quot;stake_tao&quot;: 362734.919352,
+            &quot;dividends&quot;: 0.226841,
+            &quot;validator_trust&quot;: 0.999985,
+            &quot;last_update&quot;: 9741346,
+            &quot;weights_count&quot;: 26
+          },
+          {
+            &quot;uid&quot;: 103,
+            &quot;hotkey&quot;: &quot;5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs&quot;,
+            &quot;stake_tao&quot;: 213553.505990407,
+            &quot;dividends&quot;: 0.461402,
+            &quot;validator_trust&quot;: 0.999985,
+            &quot;last_update&quot;: 9737767,
+            &quot;weights_count&quot;: 26
+          },
+          {
+            &quot;uid&quot;: 65,
+            &quot;hotkey&quot;: &quot;5DwE8KR29yqSeVBD4T2YUHeqJXSBJF4v8abBErsT8ggdfn9q&quot;,
+            &quot;stake_tao&quot;: 42759.869126259,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 8804825,
+            &quot;weights_count&quot;: 1
+          },
+          {
+            &quot;uid&quot;: 221,
+            &quot;hotkey&quot;: &quot;5DCQd5vksHiBbShG5h8Y7NX3VebyHRGQGedX1Tmn8oFhDs19&quot;,
+            &quot;stake_tao&quot;: 18853.014421657,
+            &quot;dividends&quot;: 0.012634,
+            &quot;validator_trust&quot;: 0.999985,
+            &quot;last_update&quot;: 9737770,
+            &quot;weights_count&quot;: 26
+          },
+          {
+            &quot;uid&quot;: 41,
+            &quot;hotkey&quot;: &quot;5CMUxZ9EQpRsxtuFE3f8vcUoXheZMWnHex4WQ2dJCzxwMHaM&quot;,
+            &quot;stake_tao&quot;: 5937.77598382,
+            &quot;dividends&quot;: 0.0,
+            &quot;validator_trust&quot;: 0.0,
+            &quot;last_update&quot;: 9199084,
+            &quot;weights_count&quot;: 0
+          }
+        ]
+      }
+    }
+  ]
+}</pre>
+    </section>
+  </div>
+  <script>
+    const buttons = document.querySelectorAll('button[data-filter]');
+    const cards = document.querySelectorAll('.subnet-card');
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const net = btn.dataset.filter;
+      cards.forEach(c => {
+        c.style.display = (net === 'all' || c.dataset.network === net) ? '' : 'none';
+      });
+    }));
+  </script>
+</body>
+</html>
